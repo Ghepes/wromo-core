@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wromo Dashboard - Theme Integration Setup</title>
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; color: #333; line-height: 1.6; padding: 40px; }
+        .dashboard-container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        h1 { color: #1e8e64; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { margin-top: 30px; color: #163126; }
+        .code-block { position: relative; background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 8px; overflow-x: auto; font-family: monospace; font-size: 14px; margin-bottom: 20px; }
+        .copy-btn { position: absolute; top: 10px; right: 10px; background: #1e8e64; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .copy-btn:hover { background: #156a4a; }
+        .info-alert { background: #e9efe9; border-left: 4px solid #1e8e64; padding: 15px; margin: 20px 0; border-radius: 4px; color: #163126; }
+        .generator-box { background: #f1f5f9; padding: 25px; border-radius: 12px; border: 2px dashed #cbd5e1; margin-bottom: 30px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: monospace; font-size: 14px; }
+        .form-group textarea { height: 180px; resize: vertical; }
+        .btn-generate { background: #1e8e64; color: #fff; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; display: block; width: 100%; }
+        .btn-generate:hover { background: #156a4a; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <h1>Wromo - Dynamic Theme Generator</h1>
+    <p>Fix the broken design issues (like the one on npm). Wromo's architecture decouples the code completely. No more forcing classes like <code>basic-product</code>!</p>
+
+    <div class="generator-box">
+        <h3>🛠️ Generator: From Static to Wromo Maps</h3>
+        <p style="font-size: 13px; color: #64748b;">Paste the HTML structure here <strong>ONE PRODUCT</strong> (without the upper section or tabs).</p>
+        
+        <div class="form-group">
+            <label for="themeName">Theme Name (Must be unique for your theme):</label>
+            <input type="text" id="themeName" placeholder="theme-list-complex" value="theme-list-complex">
+        </div>
+
+        <div class="form-group">
+            <label>⚙️ Column Mapping Google Sheet (0 = Col. A, 1 = Col. B, etc.)</label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; background: #fff; padding: 15px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                <div><small>Product ID</small><input type="number" id="map_productId" value="0" class="map-input"></div>
+                <div><small>Title</small><input type="number" id="map_title" value="1" class="map-input"></div>
+                <div><small>Image URL</small><input type="number" id="map_imageUrl" value="2" class="map-input"></div>
+                <div><small>Page Link</small><input type="number" id="map_pageUrl" value="3" class="map-input"></div>
+                <div><small>Description</small><input type="number" id="map_description" value="4" class="map-input"></div>
+                <div><small>Price</small><input type="number" id="map_price" value="5" class="map-input"></div>
+                <div><small>Keywords</small><input type="number" id="map_keywords" value="6" class="map-input"></div>
+                <div><small>Rating Stars</small><input type="number" id="map_ratingStars" value="7" class="map-input"></div>
+                <div><small>Rating Text</small><input type="number" id="map_ratingText" value="8" class="map-input"></div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="rawHtml">Cod HTML Static:</label>
+            <textarea id="rawHtml" placeholder="Lipește HTML-ul produsului aici..."></textarea>
+        </div>
+
+        <button class="btn-generate" onclick="generateWromoCode()">Generate Code for wromo-maps.js</button>
+    </div>
+
+    <h3>Step 1: Save this code in `wromo-maps.js`</h3>
+    <div class="code-block">
+        <button class="copy-btn" onclick="copyGeneratedCode()">Copy</button>
+<pre><code id="outputCode">/* Enter the HTML above and press Generate.... */</code></pre>
+    </div>
+
+    <h3>Step 2: Integrate into the Original HTML Page</h3>
+    <div class="info-alert">
+        <strong>⚠️ CRITICAL:</strong> <u>DO NOT</u> delete the original sections (e.g., <code>&lt;section class="section-b-space"&gt;</code>) from your HTML theme! Just find the empty <code>&lt;div&gt;</code> where you want the product list to appear and add the Wromo attributes below.
+    </div>
+
+    <div class="form-group">
+        <label>From where do we extract the data?</label>
+        <select id="sourceType" onchange="updateInjectionCode()">
+            <option value="sheet">From Google Sheet (data-source-type="sheet")</option>
+            <option value="json">From JSON Bucket (data-source-type="json")</option>
+        </select>
+    </div>
+
+    <div class="code-block">
+        <button class="copy-btn" onclick="copyInjectionCode()">Copy</button>
+<pre><code id="htmlInjectionCode">
+&lt;!-- WROMO GRID INJECTION --&gt;
+&lt;!-- Paste these attributes onto the existing EMPTY div on your page --&gt;
+&lt;div class="[YOUR ORIGINAL ROW CLASSES REMAIN HERE]"
+     data-product-shop-grid
+     data-source-type="sheet"
+     data-product-search-sheet-id="YOUR_ID_GOOGLE_SHEET"
+     data-product-search-map="theme-list-complex"
+     data-product-shop-limit="24"&gt;
+&lt;/div&gt;
+
+&lt;!-- Loading Scriptures (in &lt;head&gt; or end of &lt;body&gt;) --&gt;
+&lt;script src="/assets/js/wromo-maps.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/wromo-core@1.0/core-generator.js" defer&gt;&lt;/script&gt;
+</code></pre>
+    </div>
+</div>
+
+<script>
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    }
+
+    function generateWromoCode() {
+        const themeName = document.getElementById('themeName').value || 'default-theme';
+        const rawHtml = document.getElementById('rawHtml').value;
+
+        if (!rawHtml.trim()) return alert('Introdu HTML-ul static!');
+
+        // Preluăm maparea coloanelor din UI
+        const fieldsMapping = `productId: ${document.getElementById('map_productId').value}, title: ${document.getElementById('map_title').value}, imageUrl: ${document.getElementById('map_imageUrl').value}, pageUrl: ${document.getElementById('map_pageUrl').value}, description: ${document.getElementById('map_description').value}, price: ${document.getElementById('map_price').value}, keywords: ${document.getElementById('map_keywords').value}, ratingStars: ${document.getElementById('map_ratingStars').value}, ratingText: ${document.getElementById('map_ratingText').value}`;
+
+        // 1. Înlocuiri Regex pentru generator
+        let processedHtml = rawHtml
+            // Imagini
+            .replace(/src="[^"]*"/g, 'src="${product.imageUrl || \'\'}"')
+            // Link-uri (ignorând ancorele #interne)
+            .replace(/href="(?!#)[^"]*"/g, 'href="${product.pageUrl || \'#\'}"')
+            // Prețuri (caută div/h cu clasa price)
+            .replace(/(<[^>]+class="[^"]*price[^"]*"[^>]*>)[^<]*(<\/[^>]+>)/gi, '$1${product.price}$2')
+            // Titluri (caută elemente de tip titlu cu clasa title)
+            // Titluri
+            .replace(/(<h[1-6][^>]*class="[^"]*title[^"]*"[^>]*>).*?(<\/h[1-6]>)/gi, '$1${product.title}$2');
+
+        const finalCode = `window.WromoMaps = window.WromoMaps || {};
+
+window.WromoMaps["${themeName}"] = {
+    // Column mapping dynamically generated from Dashboard
+    fields: {
+        ${fieldsMapping}
+    },
+
+    renderProduct: function(product) {
+        return \`
+${processedHtml}
+        \`;
+    }
+};`;
+
+        document.getElementById('outputCode').textContent = finalCode;
+        updateInjectionCode();
+    }
+
+    function updateInjectionCode() {
+        const themeName = document.getElementById('themeName').value || 'default-theme';
+        const sourceType = document.getElementById('sourceType').value;
+        
+        let injectionHtml = `&lt;!-- WROMO GRID INJECTION --&gt;
+&lt;!-- Paste these attributes onto the existing EMPTY div on your page --&gt;
+&lt;div class="[YOUR ORIGINAL ROW CLASSES REMAIN HERE]"
+     data-product-shop-grid\n`;
+
+        if (sourceType === 'sheet') {
+            injectionHtml += `     data-source-type="sheet"
+     data-product-search-sheet-id="YOUR_ID_GOOGLE_SHEET"\n`;
+        } else {
+            injectionHtml += `     data-source-type="json"
+     data-product-json-url="https://api.your-domain.com/produse.json"\n`;
+        }
+
+        injectionHtml += `     data-product-search-map="${themeName}"
+     data-product-shop-limit="24"&gt;
+&lt;/div&gt;
+
+&lt;!-- Loading Scripts --&gt;
+&lt;script src="/assets/js/wromo-maps.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/wromo-core@2.0/core-generator.js" defer&gt;&lt;/script&gt;`;
+        
+        document.getElementById('htmlInjectionCode').innerHTML = injectionHtml;
+    }
+
+    function copyGeneratedCode() {
+        navigator.clipboard.writeText(document.getElementById('outputCode').textContent).then(() => alert("Pasted!"));
+    }
+    function copyInjectionCode() {
+        navigator.clipboard.writeText(document.getElementById('htmlInjectionCode').textContent).then(() => alert("Pasted!"));
+    }
+</script>
+</body>
+</html>

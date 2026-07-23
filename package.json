@@ -1,0 +1,21 @@
+{
+  "name": "wromo-core",
+  "version": "1.0.0",
+  "description": "Wromo Core logic generator end Fach data Json/Sheet.",
+  "main": "index.js",
+  "unpkg": "core-generator.js",
+  "jsdelivr": "core-generator.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ghepes/wromo-core.git"
+  },
+  "keywords": [
+    "fach",
+    "injection",
+    "cdn",
+    "data",
+    "static"
+  ],
+  "author": "Ghepes",
+  "license": "MIT"
+}
