@@ -54,7 +54,7 @@
 
         <div class="form-group">
             <label for="rawHtml">Cod HTML Static:</label>
-            <textarea id="rawHtml" placeholder="Lipește HTML-ul produsului aici..."></textarea>
+            <textarea id="rawHtml" placeholder="Paste the product HTML here..."></textarea>
         </div>
 
         <button class="btn-generate" onclick="generateWromoCode()">Generate Code for wromo-maps.js</button>
@@ -121,16 +121,16 @@
         // Preluăm maparea coloanelor din UI
         const fieldsMapping = `productId: ${document.getElementById('map_productId').value}, title: ${document.getElementById('map_title').value}, imageUrl: ${document.getElementById('map_imageUrl').value}, pageUrl: ${document.getElementById('map_pageUrl').value}, description: ${document.getElementById('map_description').value}, price: ${document.getElementById('map_price').value}, keywords: ${document.getElementById('map_keywords').value}, ratingStars: ${document.getElementById('map_ratingStars').value}, ratingText: ${document.getElementById('map_ratingText').value}`;
 
-        // 1. Înlocuiri Regex pentru generator
+        // 1. Regex replacements for generator
         let processedHtml = rawHtml
-            // Imagini
+            // Images
             .replace(/src="[^"]*"/g, 'src="${product.imageUrl || \'\'}"')
-            // Link-uri (ignorând ancorele #interne)
+            // Links (ignoring #internal anchors)
             .replace(/href="(?!#)[^"]*"/g, 'href="${product.pageUrl || \'#\'}"')
-            // Prețuri (caută div/h cu clasa price)
+            // Prices (search for div/h with price class)
             .replace(/(<[^>]+class="[^"]*price[^"]*"[^>]*>)[^<]*(<\/[^>]+>)/gi, '$1${product.price}$2')
-            // Titluri (caută elemente de tip titlu cu clasa title)
-            // Titluri
+            // Titles (searches for title elements with the title class)
+            // Titles
             .replace(/(<h[1-6][^>]*class="[^"]*title[^"]*"[^>]*>).*?(<\/h[1-6]>)/gi, '$1${product.title}$2');
 
         const finalCode = `window.WromoMaps = window.WromoMaps || {};
