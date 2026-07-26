@@ -45,10 +45,10 @@
         <label style="font-weight: bold; display: block; margin-bottom: 5px;">1. Numele Temei (Unique ID):</label>
         <input type="text" id="themeName" value="theme-bikiniwear-01" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd; margin-bottom: 20px;">
 
-        <label style="font-weight: bold; display: block; margin-bottom: 5px;">2. Cod HTML Static (Un Produs):</label>
-        <textarea id="staticHtml" placeholder="<div class='basic-product'>... codul static ...</div>"></textarea>
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">2. Static HTML Code (One Product) from div:</label>
+        <textarea id="staticHtml" placeholder="<div class='basic-product'>... static code ...</div>"></textarea>
 
-        <h3 style="margin-top: 20px;">Mapare Coloane Google Sheets:</h3>
+        <h3 style="margin-top: 20px;">Google Sheets Column Mapping:</h3>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px;">
             <input type="number" id="map_productId" value="0" placeholder="Product ID (Col A)">
             <input type="number" id="map_title" value="1" placeholder="Title (Col B)">
@@ -58,21 +58,21 @@
             <input type="number" id="map_price" value="5" placeholder="Price (Col F)">
         </div>
 
-        <button class="btn-generate" onclick="generateCode()">⚡ Generează wromo-maps.js</button>
+        <button class="btn-generate" onclick="generateCode()">⚡ Generate wromo-maps.js</button>
     </div>
 
     <!-- Output Panel -->
     <div class="panel output-box">
-        <h3 style="margin-top: 0;">Rezultat (Copiază în wromo-maps.js):</h3>
+        <h3 style="margin-top: 0;">Result (Copy to wromo-maps.js):</h3>
         <textarea class="code-output" id="outputCode" readonly></textarea>
-        <button class="copy-btn" onclick="copyOutput()">📋 Copiază Tot Codul</button>
+        <button class="copy-btn" onclick="copyOutput()">📋 Copy All Code</button>
     </div>
     
     <!-- Integration Info -->
     <div class="panel">
-        <h3>🚀 Cum se integrează cu core-generator.js:</h3>
-        <p>Codul generat mai sus conține funcția care renderizează produsul. <code>core-generator.js</code> va prelua datele din Google Sheets, le va trimite acestei funcții și va injecta HTML-ul în pagina ta.</p>
-        <p><b>Nu trebuie să modifici core-generator.js!</b> Doar adaugă fișierul generat în pagină:</p>
+        <h3>🚀 How to integrate with core-generator.js:</h3>
+        <p>The generated code above contains the function that renders the product. <code>core-generator.js</code> will take the data from Google Sheets, send it to this function, and inject the HTML into your page.</p>
+        <p><b>You don't have to modify core-generator.js!</b>Add the generated file to the page:</p>
         <code>&lt;script src="wromo-maps.js"&gt;&lt;/script&gt;</code>
     </div>
 </div>
@@ -82,7 +82,7 @@ function generateCode() {
     const themeName = document.getElementById('themeName').value.trim();
     const rawHtml = document.getElementById('staticHtml').value;
     
-    if (!themeName || !rawHtml) return alert("Completează Numele Temei și HTML-ul!");
+    if (!themeName || !rawHtml) return alert("Fill in the Theme Name and HTML!");
 
     // 1. Parse the HTML into a safe DOM structure (Better than Regex)
     const parser = new DOMParser();
@@ -197,7 +197,7 @@ ${templateString}
 function copyOutput() {
     const output = document.getElementById('outputCode');
     output.select();
-    navigator.clipboard.writeText(output.value).then(() => alert("Codul JS a fost copiat! Acum lipește-l în wromo-maps.js."));
+    navigator.clipboard.writeText(output.value).then(() => alert("The JS code has been copied! Now paste it into wromo-maps.js"));
 }
 </script>
 
