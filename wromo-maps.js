@@ -2,7 +2,7 @@
 window.WromoMaps = window.WromoMaps || {};
 
 window.WromoMaps["product-card"] = {
-    // Maparea coloanelor generata dinamic din Dashboard
+    // Column mapping dynamically generated from Dashboard
     fields: {
         productId: 0, title: 1, imageUrl: 2, pageUrl: 3, description: 4, price: 5, keywords: 6, ratingStars: 7, ratingText: 8
     },

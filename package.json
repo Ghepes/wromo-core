@@ -1,6 +1,6 @@
 {
   "name": "wromo-core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Wromo Core logic generator end Fach data Json/Sheet.",
   "main": "index.js",
   "unpkg": "core-generator.js",

@@ -84,7 +84,7 @@
 <pre><code id="htmlInjectionCode">
 &lt;!-- WROMO GRID INJECTION --&gt;
 &lt;!-- Paste these attributes onto the existing EMPTY div on your page --&gt;
-&lt;div class="[YOUR ORIGINAL ROW CLASSES REMAIN HERE]"
+&lt;div class="[ YOUR ORIGINAL ROW CLASSES_PRODUCTS ]"
      data-product-shop-grid
      data-source-type="sheet"
      data-product-search-sheet-id="YOUR_ID_GOOGLE_SHEET"
@@ -93,8 +93,9 @@
 &lt;/div&gt;
 
 &lt;!-- Loading Scriptures (in &lt;head&gt; or end of &lt;body&gt;) --&gt;
-&lt;script src="/assets/js/wromo-maps.js" defer&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/wromo-core@1.0/core-generator.js" defer&gt;&lt;/script&gt;
+&lt;script src="./maps.js" defer&gt;&lt;/script&gt;
+&lt;script src="./wromo-maps.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/wromo-core@1.0.1/core-generator.js" defer&gt;&lt;/script&gt;
 </code></pre>
     </div>
 </div>
@@ -174,8 +175,9 @@ ${processedHtml}
 &lt;/div&gt;
 
 &lt;!-- Loading Scripts --&gt;
-&lt;script src="/assets/js/wromo-maps.js" defer&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/wromo-core@2.0/core-generator.js" defer&gt;&lt;/script&gt;`;
+&lt;script src="./maps.js" defer&gt;&lt;/script&gt;
+&lt;script src="./wromo-maps.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/wromo-core@1.0.1/core-generator.js" defer&gt;&lt;/script&gt;`;
         
         document.getElementById('htmlInjectionCode').innerHTML = injectionHtml;
     }

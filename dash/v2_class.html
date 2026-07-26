@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wromo Generator v2 - Safe DOM Transform</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f5; padding: 30px; color: #333; }
+        .container { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; }
+        h1 { color: #1e8e64; text-align: center; }
+        .panel { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        textarea { width: 100%; height: 250px; font-family: monospace; padding: 15px; border-radius: 8px; border: 1px solid #ccc; background: #fafafa; box-sizing: border-box;}
+        
+        .btn-generate { 
+            width: 100%; padding: 15px; background: #1e8e64; color: white; font-size: 18px; 
+            border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 20px;
+        }
+        .btn-generate:hover { background: #156a4a; }
+
+        .output-box { position: relative; }
+        .code-output { width: 100%; height: 400px; font-family: monospace; padding: 20px; border-radius: 8px; 
+                       background: #1e1e1e; color: #a5f3fc; border: none; overflow-x: auto;}
+        
+        .copy-btn { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.2); 
+                   color: white; padding: 8px 16px; border-radius: 4px; cursor: pointer; border: none;}
+        .copy-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .step-desc { font-size: 14px; color: #666; margin-bottom: 15px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛠️ Wromo Generator v2 (Safe DOM)</h1>
+
+    <!-- Input Panel -->
+    <div class="panel">
+        <div class="step-desc">
+            <strong>Instrucțiuni:</strong><br>
+            1. Lipește codul HTML static al <b>UNUI SINGUR PRODUS</b> (fără secțiunea de titlu generală, doar card-ul).<br>
+            2. Setează numele temei și maparea coloanelor.<br>
+            3. Apasă Generate. Codul va fi transformat sigur, fără a strica structura HTML.
+        </div>
+
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">1. Numele Temei (Unique ID):</label>
+        <input type="text" id="themeName" value="theme-bikiniwear-01" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ddd; margin-bottom: 20px;">
+
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">2. Cod HTML Static (Un Produs):</label>
+        <textarea id="staticHtml" placeholder="<div class='basic-product'>... codul static ...</div>"></textarea>
+
+        <h3 style="margin-top: 20px;">Mapare Coloane Google Sheets:</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px;">
+            <input type="number" id="map_productId" value="0" placeholder="Product ID (Col A)">
+            <input type="number" id="map_title" value="1" placeholder="Title (Col B)">
+            <input type="number" id="map_imageUrl" value="2" placeholder="Image URL (Col C)">
+            <input type="number" id="map_pageUrl" value="3" placeholder="Page Link (Col D)">
+            <input type="number" id="map_description" value="4" placeholder="Description (Col E)">
+            <input type="number" id="map_price" value="5" placeholder="Price (Col F)">
+        </div>
+
+        <button class="btn-generate" onclick="generateCode()">⚡ Generează wromo-maps.js</button>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="panel output-box">
+        <h3 style="margin-top: 0;">Rezultat (Copiază în wromo-maps.js):</h3>
+        <textarea class="code-output" id="outputCode" readonly></textarea>
+        <button class="copy-btn" onclick="copyOutput()">📋 Copiază Tot Codul</button>
+    </div>
+    
+    <!-- Integration Info -->
+    <div class="panel">
+        <h3>🚀 Cum se integrează cu core-generator.js:</h3>
+        <p>Codul generat mai sus conține funcția care renderizează produsul. <code>core-generator.js</code> va prelua datele din Google Sheets, le va trimite acestei funcții și va injecta HTML-ul în pagina ta.</p>
+        <p><b>Nu trebuie să modifici core-generator.js!</b> Doar adaugă fișierul generat în pagină:</p>
+        <code>&lt;script src="wromo-maps.js"&gt;&lt;/script&gt;</code>
+    </div>
+</div>
+
+<script>
+function generateCode() {
+    const themeName = document.getElementById('themeName').value.trim();
+    const rawHtml = document.getElementById('staticHtml').value;
+    
+    if (!themeName || !rawHtml) return alert("Completează Numele Temei și HTML-ul!");
+
+    // 1. Parse the HTML into a safe DOM structure (Better than Regex)
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(rawHtml, 'text/html');
+
+    // 2. Transform Attributes Safely using DOM API
+    
+    // Transform Images: Replace src with template literal
+    const imgs = doc.querySelectorAll('img');
+    imgs.forEach(img => {
+        if (img.src && !img.src.startsWith('data:') && img.alt !== '') {
+            // We keep the original logic but ensure we don't break valid links
+            img.removeAttribute('src'); 
+            img.setAttribute('data-src', '${product.imageUrl || "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 420%27%3E%3Crect width=%27640%27 height=%27420%27 fill=%27%23e9efe9%27/%3E%3C/svg%3E"}');
+        }
+    });
+
+    // Transform Links: Replace href with template literal (only external/product links)
+    const links = doc.querySelectorAll('a[href]');
+    links.forEach(a => {
+        let href = a.getAttribute('href');
+        if (href && !href.startsWith('#') && !href.startsWith('javascript:') && !href.includes('.html')) {
+            // Heuristic: If it looks like a product link, replace it. 
+            // Be careful with social icons or internal nav links!
+            // Better approach: Only replace if the user selects them specifically, 
+            // but for this generator we assume the main product links are targets.
+             a.removeAttribute('href');
+             a.setAttribute('href', '${product.pageUrl || "#"}');
+        }
+    });
+
+    // Transform Text Content (Title & Price) based on classes usually found in static HTML
+    // We look for elements that have class "title" or "price" to replace text safely
+    const titleEls = doc.querySelectorAll('[class*="title"]'); 
+    titleEls.forEach(el => {
+        if (el.children.length === 0 && el.textContent.trim()) {
+            // Only replace simple text nodes, not complex structures
+             el.innerHTML = '${escape(product.title)}'; 
+        }
+    });
+
+    const priceEls = doc.querySelectorAll('[class*="price"]');
+    priceEls.forEach(el => {
+        if (el.children.length === 0 && el.textContent.trim()) {
+            el.innerHTML = '${product.price}';
+        }
+    });
+    
+    // Transform Description
+    const descEls = doc.querySelectorAll('[class*="desc"]');
+    descEls.forEach(el => {
+        if (el.children.length === 0) el.innerHTML = '${escape(product.description)}';
+    });
+
+    // 3. Serialize back to String
+    // We use innerHTML of the body or the first meaningful container
+    const templateString = doc.body.innerHTML.trim();
+
+    // 4. Build Fields Mapping Object
+    const fieldsMapping = {
+        productId: parseInt(document.getElementById('map_productId').value),
+        title: parseInt(document.getElementById('map_title').value),
+        imageUrl: parseInt(document.getElementById('map_imageUrl').value),
+        pageUrl: parseInt(document.getElementById('map_pageUrl').value),
+        description: parseInt(document.getElementById('map_description').value),
+        price: parseInt(document.getElementById('map_price').value)
+    };
+
+    // 5. Construct Final JS for wromo-maps.js
+    const finalJs = `/* 
+ * WROMO MAPS - Generated by Dashboard v2
+ * Theme: ${themeName}
+ */
+window.WromoMaps = window.WromoMaps || {};
+
+window.WromoMaps["${themeName}"] = {
+    
+    // Column Mapping (Auto-generated)
+    fields: {
+        productId: ${fieldsMapping.productId},
+        title: ${fieldsMapping.title},
+        imageUrl: ${fieldsMapping.imageUrl},
+        pageUrl: ${fieldsMapping.pageUrl},
+        description: ${fieldsMapping.description},
+        price: ${fieldsMapping.price}
+    },
+
+    // Safe Escape Function (Prevents XSS from Google Sheets data)
+    escapeHtml: function(str) {
+        if (!str) return "";
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    },
+
+    // Render Template (Safe DOM-based transformation logic converted to string)
+    renderProduct: function(product) {
+        try {
+            return \`
+${templateString}
+            \`;
+        } catch (e) {
+            console.error("Render Error for product " + product.productId, e);
+            return "";
+        }
+    }
+};`;
+
+    document.getElementById('outputCode').value = finalJs;
+}
+
+function copyOutput() {
+    const output = document.getElementById('outputCode');
+    output.select();
+    navigator.clipboard.writeText(output.value).then(() => alert("Codul JS a fost copiat! Acum lipește-l în wromo-maps.js."));
+}
+</script>
+
+</body>
+</html>
